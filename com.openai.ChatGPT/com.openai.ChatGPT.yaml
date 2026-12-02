@@ -126,15 +126,15 @@ modules:
       - type: extra-data
         filename: chatgpt-x86_64.rpm
         only-arches: [x86_64]
-        url: https://persistent.oaistatic.com/codex-app-prod/linux/rpm/x86_64/chatgpt-26.1120.50957-1.x86_64.rpm
-        sha256: 4a1c90f7a367e81976df535f286430606c69a2cb54b16244bda8722968070c28
-        size: 553391317
+        url: https://persistent.oaistatic.com/codex-app-prod/linux/rpm/x86_64/chatgpt-26.1123.92249-1.x86_64.rpm
+        sha256: 21f847796c5e0b6c2f08335d11cdd4649ed7a898c658be59e3ff0f729e854ea8
+        size: 550268405
       - type: extra-data
         filename: chatgpt-aarch64.rpm
         only-arches: [aarch64]
-        url: https://persistent.oaistatic.com/codex-app-prod/linux/rpm/aarch64/chatgpt-26.1120.50957-1.aarch64.rpm
-        sha256: 6e730974c2e039d1d497e0369171cd161c03460daa40282cb837719a2e741cc4
-        size: 537465109
+        url: https://persistent.oaistatic.com/codex-app-prod/linux/rpm/aarch64/chatgpt-26.1123.92249-1.aarch64.rpm
+        sha256: 5c8c99620dac39f4be26dcbeb358246cdb54cf24b8d2476b05bae4b98cb048d0
+        size: 534698905
       - type: file
         path: apply_extra
       - type: file
