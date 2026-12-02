@@ -120,12 +120,12 @@ using it with sensitive workspaces.
 
 ## Adding tools
 
-VS Code tool extensions such as `podman`, `fish`, and `git-lfs` are detected
-automatically under `/app/tools`. SDK extensions are opt-in through
+VS Code tool extensions such as `podman` are detected automatically under
+`/app/tools`. SDK extensions are opt-in through
 `FLATPAK_ENABLE_SDK_EXT`:
 
 ```sh
-flatpak install flathub org.freedesktop.Sdk.Extension.golang//25.08
+flatpak install flathub org.freedesktop.Sdk.Extension.golang//26.08
 flatpak run --env=FLATPAK_ENABLE_SDK_EXT=golang com.openai.ChatGPT
 ```
 

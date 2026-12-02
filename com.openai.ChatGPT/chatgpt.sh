@@ -41,7 +41,7 @@ msg() {
 # FLATPAK_ENABLE_SDK_EXT takes a comma-separated list of short names -- golang,
 # not org.freedesktop.Sdk.Extension.golang -- or "*" for everything installed:
 #
-#   flatpak install flathub org.freedesktop.Sdk.Extension.golang//25.08
+#   flatpak install flathub org.freedesktop.Sdk.Extension.golang//26.08
 #   flatpak run --env=FLATPAK_ENABLE_SDK_EXT=golang com.openai.ChatGPT
 #
 # Unset enables nothing, which is the right default: these are toolchains the
