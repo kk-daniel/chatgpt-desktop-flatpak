@@ -87,15 +87,20 @@
     },
     {
       "customType": "regex",
-      "description": "freedesktop-sdk runtime version (manifest and CI image)",
+      "description": "freedesktop-sdk branch: the runtime, BaseApp and add-extensions versions in the manifest, the CI image, and the install commands in the docs. They move in one PR; check-extension-versions.py fails the build if the extension versions and the runtime disagree.",
       "managerFilePatterns": [
         "/\\/com\\.openai\\.ChatGPT\\.yaml$/",
-        "/\\.github\\/workflows\\/flatpak-build\\.yaml$/"
+        "/\\.github\\/workflows\\/flatpak-build\\.yaml$/",
+        "/^README\\.md$/",
+        "/^SANDBOXING\\.md$/",
+        "/\\/chatgpt\\.sh$/"
       ],
       "matchStrings": [
         "runtime-version: \"(?<currentValue>[\\d.]+)\"",
         "base-version: \"(?<currentValue>[\\d.]+)\"",
-        "image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-(?<currentValue>[\\d.]+)"
+        "\\n    version: '(?<currentValue>[\\d.]+)'",
+        "image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-(?<currentValue>[\\d.]+)",
+        "(?:com\\.visualstudio\\.code\\.tool|org\\.freedesktop\\.Sdk\\.Extension)\\.[\\w-]+//(?<currentValue>\\d+\\.\\d+)"
       ],
       "depNameTemplate": "org.freedesktop.Sdk",
       "datasourceTemplate": "custom.flathub-runtime",

@@ -296,13 +296,13 @@ launcher puts its `bin` on PATH and its Python user-site directory, when present
 on `PYTHONPATH`:
 
 ```bash
-flatpak install flathub com.visualstudio.code.tool.podman//25.08
+flatpak install flathub com.visualstudio.code.tool.podman//26.08
 ```
 
-The `//25.08` is not optional. An extension is only mounted when its branch
+The branch is not optional. An extension is only mounted when its branch
 matches the `version:` pinned in the manifest, and a mismatched one installs
-cleanly and then does nothing. `podman`, `fish` and `git-lfs` are what Flathub
-currently has.
+cleanly and then does nothing. `podman` is what Flathub currently has for that
+branch; `fish` and `git-lfs` stop at older ones.
 
 **SDK extensions** are the language toolchains — `golang`, `dotnet`, `llvm`,
 `php`, `rust-stable` and the rest. The runtime here is `org.freedesktop.Sdk`, so
@@ -311,7 +311,7 @@ already; the missing half is putting it on PATH, which is opt-in per launch
 through `FLATPAK_ENABLE_SDK_EXT`:
 
 ```bash
-flatpak install flathub org.freedesktop.Sdk.Extension.golang//25.08
+flatpak install flathub org.freedesktop.Sdk.Extension.golang//26.08
 ```
 
 ```bash
