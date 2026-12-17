@@ -164,6 +164,12 @@ The build installs the Flatpak, which also downloads and runs `apply_extra`,
 then checks the Owl runtime and the essential Linux ELF payloads before running
 the broker tests.
 
+CI builds against the Freedesktop SDK pre-installed in the
+`flatpak-github-actions:freedesktop-26.08` container image, not the newest one
+on Flathub. The workflow masks the image's runtimes, because updating them
+fails on AWS-hosted runners with "Invalid cross-device link". A newer SDK
+reaches CI only when that image is rebuilt.
+
 ## Licence
 
 MIT for the packaging in this repository. ChatGPT Desktop itself is proprietary
