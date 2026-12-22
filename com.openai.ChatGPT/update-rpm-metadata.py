@@ -13,6 +13,7 @@ import tempfile
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+import zlib
 from pathlib import Path
 from typing import NoReturn
 
@@ -44,6 +45,8 @@ RPM_URL = re.compile(
 )
 REPO_NS = {"repo": "http://linux.duke.edu/metadata/repo"}
 COMMON_NS = {"common": "http://linux.duke.edu/metadata/common"}
+GZIP_MAGIC = b"\x1f\x8b"
+ZSTD_MAGIC = b"\x28\xb5\x2f\xfd"
 
 
 def die(message: str) -> NoReturn:
@@ -130,6 +133,41 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def decompress(data: bytes) -> bytes:
+    """Unpack a primary index, whichever compression createrepo_c was run with.
+
+    The format is read from the content, not from the file name: the caller has
+    already matched these bytes to the SHA-256 in the signed repomd.xml.
+    """
+    if data.startswith(GZIP_MAGIC):
+        try:
+            return gzip.decompress(data)
+        except (OSError, EOFError, zlib.error) as exc:
+            raise ValueError(f"corrupt gzip stream: {exc}") from exc
+    if data.startswith(ZSTD_MAGIC):
+        try:
+            from compression import zstd  # Python 3.14+
+        except ImportError:
+            return decompress_with_zstd_command(data)
+        try:
+            return zstd.decompress(data)
+        except zstd.ZstdError as exc:
+            raise ValueError(f"corrupt zstd stream: {exc}") from exc
+    raise ValueError(f"unsupported compression, starts with {data[:4]!r}")
+
+
+def decompress_with_zstd_command(data: bytes) -> bytes:
+    try:
+        result = subprocess.run(["zstd", "-dc"], input=data, capture_output=True, check=False)
+    except FileNotFoundError as exc:
+        raise ValueError(
+            "the index is zstd-compressed, which needs Python 3.14+ or the zstd command"
+        ) from exc
+    if result.returncode != 0:
+        raise ValueError(f"corrupt zstd stream: {result.stderr.decode(errors='replace').strip()}")
+    return result.stdout
+
+
 def safe_repo_url(base: str, href: str) -> str:
     if not href or href.startswith("/"):
         die(f"unsafe RPM-MD location {href!r}")
@@ -169,14 +207,14 @@ def resolve(arch: str, version: str, work: Path, keyring: Path) -> dict[str, str
         die(f"signed {arch} repomd.xml does not carry a SHA-256 primary checksum")
 
     primary_url = safe_repo_url(base, location.get("href", ""))
-    compressed = work / f"primary-{arch}.xml.gz"
+    compressed = work / f"primary-{arch}.xml.compressed"
     download(primary_url, compressed)
     if sha256(compressed) != checksum.text.strip().lower():
         die(f"primary metadata checksum mismatch for {arch}")
     try:
-        primary_xml = gzip.decompress(compressed.read_bytes())
+        primary_xml = decompress(compressed.read_bytes())
         packages = ET.fromstring(primary_xml)
-    except (OSError, ET.ParseError) as exc:
+    except (ValueError, ET.ParseError) as exc:
         die(f"invalid verified primary metadata for {arch}: {exc}")
 
     matches = []

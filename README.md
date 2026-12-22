@@ -48,7 +48,8 @@ unsigned download:
 1. It requires the vendored key to contain exactly fingerprint
    `3BFA 0E4A E8B8 CC16 A2D9 BA68 4A3B 4A56 6C46 60E4`.
 2. `gpgv` verifies each architecture's `repomd.xml.asc`.
-3. The updater verifies the signed SHA-256 of `primary.xml.gz`.
+3. The updater verifies the signed SHA-256 of the compressed `primary.xml`
+   index (gzip or zstd, whichever the repository publishes).
 4. It resolves the requested `chatgpt` version from that verified index and
    writes its URL, SHA-256, and size into the manifest.
 5. It refuses architecture version skew and unexpected repository paths.
