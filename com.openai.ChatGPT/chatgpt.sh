@@ -35,6 +35,27 @@ msg() {
   printf '%s\n' "$*" >&2
 }
 
+# Flatpak gives each launch its own /etc. Take a snapshot before starting
+# Codex so edits to the source only take effect on the next launch.
+install_codex_requirements() {
+  local config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
+  local source="${CHATGPT_CODEX_REQUIREMENTS_FILE-$config_dir/codex/requirements.toml}"
+  local target=/etc/codex/requirements.toml
+
+  # Only the default location is optional. A missing read-only mount must
+  # not silently start the app without an explicitly requested policy.
+  if [[ ! -v CHATGPT_CODEX_REQUIREMENTS_FILE && ! -e "$source" && ! -L "$source" ]]; then
+    return 0
+  fi
+  if [[ "$source" != /* || ! -f "$source" || ! -r "$source" ]] ||
+     ! install -Dm400 -T -- "$source" "$target"; then
+    log "Failed to install Codex requirements from $source"
+    msg "Cannot install Codex requirements from '$source'. Check the absolute path and permissions."
+    return 1
+  fi
+  log "Installed Codex requirements from $source"
+}
+
 # Opt-in SDK extensions. Nothing is declared in the manifest for these: the
 # runtime is org.freedesktop.Sdk, whose own extension point already mounts any
 # installed org.freedesktop.Sdk.Extension.* at /usr/lib/sdk/<name>.
@@ -105,6 +126,7 @@ if [ -n "${XRDP_SESSION:-}" ]; then
 fi
 
 ensure_codex_dir
+install_codex_requirements
 export CHROME_DESKTOP=com.openai.ChatGPT.desktop
 export ELECTRON_OZONE_PLATFORM_HINT="${ELECTRON_OZONE_PLATFORM_HINT:-wayland}"
 

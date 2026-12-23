@@ -265,6 +265,51 @@ for want in seccomp-fd-ok args-fd-ok inherited-fd-ok; do
     bad "expected $want" "$out"
   fi
 done
+
+echo
+echo "== Codex requirements at launch =="
+# Run the installed launcher with a disposable home. Replace only the final
+# GUI exec so we can inspect the same Flatpak instance's /etc with Codex.
+policy="$tmp/requirements.toml"
+echo 'allowed_sandbox_modes = ["read-only"]' > "$policy"
+if flatpak run --filesystem="$policy:ro" --command=bash "$REF" -es -- "$policy" <<'BASH'
+HOME=$(mktemp -d)
+export HOME
+cd "$HOME"
+export XDG_CONFIG_HOME="$HOME/.config" XDG_CACHE_HOME="$HOME/.cache" CODEX_HOME="$HOME/.codex"
+unset CHATGPT_CODEX_REQUIREMENTS_FILE FLATPAK_ENABLE_SDK_EXT
+exec() { :; }
+target=/etc/codex/requirements.toml
+(source /app/bin/chatgpt)
+test ! -e "$target"
+
+mkdir -p "$XDG_CONFIG_HOME/codex"
+echo '# private policy' > "$XDG_CONFIG_HOME/codex/requirements.toml"
+(source /app/bin/chatgpt)
+cmp "$XDG_CONFIG_HOME/codex/requirements.toml" "$target"
+
+# An explicit missing file must stop the launcher even with a valid default.
+set +e
+(export CHATGPT_CODEX_REQUIREMENTS_FILE="$HOME/missing"; source /app/bin/chatgpt) 2>/dev/null
+status=$?
+set -e
+test "$status" -ne 0
+
+export CHATGPT_CODEX_REQUIREMENTS_FILE="$1"
+test ! -w "$1"
+(source /app/bin/chatgpt)
+cmp "$1" "$target"
+test ! -L "$target"
+/app/extra/chatgpt/resources/codex app-server --print-startup-config |
+  python3 -c 'import json, sys
+req = json.load(sys.stdin)["configRequirements"]["requirements"]
+assert req["allowedSandboxModes"] == ["read-only"], req'
+BASH
+then
+  ok "Codex loads the read-only override in preference to the optional private file"
+else
+  bad "Codex requirements were not installed or loaded correctly"
+fi
 rm -rf "$tmp"
 
 echo

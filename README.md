@@ -69,6 +69,45 @@ private `~/.codex`, stored on the host at
 `~/.var/app/com.openai.ChatGPT/.codex`. This state is not shared with a
 host-installed Codex CLI. Files reach the app through the file chooser portal.
 
+### Codex requirements
+
+To apply [Codex requirements](https://developers.openai.com/codex/enterprise/managed-configuration/)
+across projects in this app, put your file on the host at
+`~/.var/app/com.openai.ChatGPT/config/codex/requirements.toml`. This example
+limits the available sandbox modes.
+
+```toml
+allowed_sandbox_modes = ["read-only", "workspace-write"]
+```
+
+The launcher copies `$XDG_CONFIG_HOME/codex/requirements.toml` into the
+Flatpak's private `/etc/codex/requirements.toml` when present. Fully quit and
+restart ChatGPT to pick up changes. The host's `/etc` is untouched.
+
+The app can write to its own config directory. **To protect the source from
+edits by the app**, keep it outside that directory and any writable shares.
+For example, save it as `~/.config/chatgpt-flatpak/requirements.toml` on the
+host, then grant [read-only access](https://docs.flatpak.org/en/latest/sandbox-permissions.html#filesystem-access)
+to that file.
+
+```sh
+policy="$HOME/.config/chatgpt-flatpak/requirements.toml"
+flatpak override --user --filesystem="$policy:ro" \
+  --env=CHATGPT_CODEX_REQUIREMENTS_FILE="$policy" com.openai.ChatGPT
+```
+
+This absolute path takes precedence over the private file. If the launcher
+cannot read the specified file, startup stops. The read-only mount protects
+the host source. The running app owns the temporary copy in `/etc`. Codex
+command rules alone cannot prevent every way of editing a file.
+
+Remove both overrides to return to the optional private file.
+
+```sh
+flatpak override --user --nofilesystem="$HOME/.config/chatgpt-flatpak/requirements.toml" \
+  --unset-env=CHATGPT_CODEX_REQUIREMENTS_FILE com.openai.ChatGPT
+```
+
 ### Login keyring
 
 The app is not granted `--talk-name=org.freedesktop.secrets`. Electron/Owl's
